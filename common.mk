@@ -2,14 +2,16 @@
 #
 # 상품 폴더의 Makefile 에서:
 #   MODULE := EuropeanOption           # 결과 파일: build/EuropeanOption.so (폴더 이름과 같게)
-#   SRCS   := european_option.cpp c_api.cpp
-#   TEST_SRCS := test/test_main.cpp    # 선택
+#   SRCS   := price.cpp c_api.cpp
+#   TEST_SRCS := test/test_main.cpp    # 선택: make test (자동 검사)
+#   RUN_SRCS  := test/manual_test.cpp  # 선택: make run (직접 값을 넣어 계산)
 #   include ../common.mk
 #
 # 대상:
 #   make            .so 빌드 (release, -O2)
 #   make DEBUG=1    디버그 빌드 (-O0 -g)
-#   make test       .so 를 dlopen 해서 price_json 을 호출하는 테스트 실행
+#   make test       .so 를 dlopen 해서 공개 C 함수를 호출하는 테스트 실행
+#   make run        직접 값을 넣어 계산 (값을 물어봄). 인자로 주려면 make run ARGS="spot=105 strike=100"
 #   make install    $(INSTALL_DIR)/{MODULE}/{MODULE}.so 로 복사 (Rust 서버가 읽는 위치)
 #   make clean
 #
@@ -34,7 +36,7 @@ else
   OPTFLAGS := -O2
 endif
 
-# 공개 심볼은 CPPMODULE_EXPORT 로 표시한 price_json 만
+# 공개 심볼은 상품의 공개 헤더({상품}_api.h)에 선언한 C 함수만 (나머지는 숨김)
 CXXFLAGS += $(CXXSTD) $(OPTFLAGS) -Wall -Wextra -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -I$(COMMON)
 
 ifeq ($(UNAME_S),Darwin)
@@ -55,8 +57,9 @@ endif
 OBJS      := $(SRCS:%.cpp=$(BUILD)/obj/%.o)
 DEPS      := $(OBJS:.o=.d)
 TEST_BIN  := $(BUILD)/test_$(MODULE)
+RUN_BIN   := $(BUILD)/run_$(MODULE)
 
-.PHONY: all test install clean
+.PHONY: all test run install clean
 all: $(LIB)
 
 $(LIB): $(OBJS)
@@ -68,10 +71,16 @@ $(BUILD)/obj/%.o: %.cpp
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 $(TEST_BIN): $(TEST_SRCS) $(LIB)
-	$(CXX) $(CXXSTD) $(OPTFLAGS) -Wall -Wextra -I$(COMMON) $(LDFLAGS) -o $@ $(TEST_SRCS) $(TEST_LDLIBS)
+	$(CXX) $(CXXSTD) $(OPTFLAGS) -Wall -Wextra -I. -I$(COMMON) $(LDFLAGS) -o $@ $(TEST_SRCS) $(TEST_LDLIBS)
 
 test: $(TEST_BIN)
 	./$(TEST_BIN) $(LIB)
+
+$(RUN_BIN): $(RUN_SRCS) $(LIB)
+	$(CXX) $(CXXSTD) $(OPTFLAGS) -Wall -Wextra -I. -I$(COMMON) $(LDFLAGS) -o $@ $(RUN_SRCS) $(TEST_LDLIBS)
+
+run: $(RUN_BIN)
+	@./$(RUN_BIN) $(LIB) $(ARGS)
 
 install: $(LIB)
 	@test -d "$(INSTALL_DIR)" || { echo "INSTALL_DIR 없음: $(INSTALL_DIR)"; exit 1; }

@@ -1,61 +1,79 @@
-// EuropeanOption 모듈의 C ABI 진입점 (Rust 서버가 libloading 으로 호출).
+// european_option_price: 공개 C 함수 구현 (선언과 인자 설명은 european_option_api.h).
 //
-// 요청 예:
-//   {"product":"european_option",
-//    "params":{"option_type":"call","spot":100,"strike":100,"maturity":1,
-//              "rate":0.05,"dividend":0.0,"volatility":0.2}}
-//   dividend 는 생략 가능 (기본 0)
-// 응답 예:
-//   {"greeks":{"delta":..,"gamma":..,"rho":..,"theta":..,"vega":..},"price":10.45058..}
+// 책 main.cpp(인쇄 251~252쪽)가 하던 일 — CIndex/CYield/CProduct 를 만들고 CPrice 로 계산 — 을
+// 함수 인자로 받은 값으로 한다.
 
+#define EUROPEAN_OPTION_BUILD
+#include "european_option_api.h"
+
+#include <cmath>
+#include <stdexcept>
 #include <string>
 
-#include "../common/c_api.hpp"
-#include "european_option.hpp"
+#include "c_guard.hpp"
+#include "market.hpp"
+#include "price.hpp"
 
 namespace {
 
-using cppmodule::json::Value;
+using namespace european_option;
 
-european_option::OptionType parse_type(const Value& params) {
-    const std::string& t = params.at("option_type").as_string("option_type");
-    if (t == "call") return european_option::OptionType::Call;
-    if (t == "put") return european_option::OptionType::Put;
-    throw std::invalid_argument("option_type must be 'call' or 'put' (got '" + t + "')");
+OptionType to_option_type(int32_t option_type) {
+    if (option_type == EO_CALL) return OptionType::Call;
+    if (option_type == EO_PUT) return OptionType::Put;
+    throw std::invalid_argument("option_type must be 1 (call) or -1 (put), got " + std::to_string(option_type));
 }
 
-Value price_european(const Value& params) {
-    european_option::Params p{};
-    p.type = parse_type(params);
-    p.spot = params.at("spot").as_number("spot");
-    p.strike = params.at("strike").as_number("strike");
-    p.maturity = params.at("maturity").as_number("maturity");
-    p.rate = params.at("rate").as_number("rate");
-    p.dividend = params.number_or("dividend", 0.0);
-    p.volatility = params.at("volatility").as_number("volatility");
+template <class T>
+void require_range(T value, T min, T max, const char* name) {
+    if (value < min || value > max) {
+        throw std::invalid_argument(std::string(name) + " must be in [" + std::to_string(min) + ", " +
+                                    std::to_string(max) + "], got " + std::to_string(value));
+    }
+}
 
-    const european_option::Result r = european_option::price(p);
+double price(int32_t option_type, double spot, double strike, double maturity, double rate, double dividend,
+             double volatility, int32_t method, int32_t n_step, int64_t n_sim, int32_t n_spot, uint64_t seed) {
+    const Index index{spot, volatility, dividend};
+    const Yield yield{rate};
+    const Product product{to_option_type(option_type), strike, maturity};
 
-    Value greeks = Value::object();
-    greeks.set("delta", r.delta);
-    greeks.set("gamma", r.gamma);
-    greeks.set("vega", r.vega);
-    greeks.set("theta", r.theta);
-    greeks.set("rho", r.rho);
-
-    Value out = Value::object();
-    out.set("price", r.price);
-    out.set("greeks", std::move(greeks));
-    return out;
+    switch (method) {
+        case EO_METHOD_ANALYTIC:
+            return black_scholes_price(index, yield, product);
+        case EO_METHOD_MONTE_CARLO:
+            require_range<int64_t>(n_sim, 1, EO_MAX_N_SIM, "n_sim");
+            return simulation_price(index, yield, product, static_cast<long>(n_sim), seed);
+        case EO_METHOD_BINOMIAL:
+            require_range<int32_t>(n_step, 1, EO_MAX_N_STEP, "n_step");
+            return binomial_tree_price(index, yield, product, n_step);
+        case EO_METHOD_LOGNORMAL_BINOMIAL:
+            require_range<int32_t>(n_step, 1, EO_MAX_N_STEP, "n_step");
+            return lognormal_binomial_tree_price(index, yield, product, n_step);
+        case EO_METHOD_TRINOMIAL:
+            require_range<int32_t>(n_step, 1, EO_MAX_N_STEP, "n_step");
+            return trinomial_tree_price(index, yield, product, n_step);
+        case EO_METHOD_IMPLICIT_FDM:
+            require_range<int32_t>(n_step, 1, EO_MAX_N_STEP, "n_step");
+            require_range<int32_t>(n_spot, EO_MIN_N_SPOT, EO_MAX_N_SPOT, "n_spot");
+            return implicit_fdm_price(index, yield, product, n_step, n_spot);
+        default:
+            throw std::invalid_argument("method must be 0~5 (analytic, monte_carlo, binomial, lognormal_binomial, "
+                                        "trinomial, implicit_fdm), got " + std::to_string(method));
+    }
 }
 
 }  // namespace
 
-CPPMODULE_EXPORT int price_json(const char* request_json, char* out_buf, int out_len) {
-    return cppmodule::run_price_json(request_json, out_buf, out_len,
-                                     [](const std::string& product, const Value& params) -> Value {
-                                         if (product == "european_option") return price_european(params);
-                                         throw cppmodule::UnknownProduct("product '" + product +
-                                                                         "' not supported by EuropeanOption module");
-                                     });
+extern "C" EO_API int32_t european_option_price(int32_t option_type, double spot, double strike, double maturity,
+                                                double rate, double dividend, double volatility, int32_t method,
+                                                int32_t n_step, int64_t n_sim, int32_t n_spot, uint64_t seed,
+                                                double* out_price, char* err_buf, int32_t err_len) {
+    return cppmodule::guarded(err_buf, err_len, [&] {
+        if (out_price == nullptr) throw std::invalid_argument("out_price is null");
+        const double p = price(option_type, spot, strike, maturity, rate, dividend, volatility, method, n_step, n_sim,
+                               n_spot, seed);
+        if (!std::isfinite(p)) throw std::runtime_error("result is not a finite number");
+        *out_price = p;
+    });
 }

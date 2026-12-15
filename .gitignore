@@ -1,2 +1,6 @@
 build/
 .DS_Store
+__pycache__/
+
+# 참고 도서 예제 소스 (개인 학습용, 저작권 때문에 git 에 올리지 않음)
+/BookSources/
