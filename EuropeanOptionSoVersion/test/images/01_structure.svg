@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<rect width="900" height="360" fill="#ffffff"/>
+<rect x="20" y="30" width="300" height="120" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="170" y="58" font-size="16" fill="#1e293b" text-anchor="middle" font-weight="700" font-family="Menlo,Consolas,'Apple SD Gothic Neo',monospace" xml:space="preserve">EuropeanOption.cpp</text>
+<text x="170" y="86" font-size="14" fill="#1e293b" text-anchor="middle" xml:space="preserve">내가 로직을 작성하는 파일</text>
+<text x="170" y="122" font-size="13" fill="#1d4ed8" text-anchor="middle" font-family="Menlo,Consolas,'Apple SD Gothic Neo',monospace" xml:space="preserve">EuropeanOptionPricer(...)</text>
+<rect x="20" y="210" width="300" height="120" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+<text x="170" y="238" font-size="16" fill="#1e293b" text-anchor="middle" font-weight="700" font-family="Menlo,Consolas,'Apple SD Gothic Neo',monospace" xml:space="preserve">test_EuropeanOption.cpp</text>
+<text x="170" y="266" font-size="14" fill="#1e293b" text-anchor="middle" xml:space="preserve">테스트 파일 (main 함수가 있음)</text>
+<text x="170" y="302" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,'Apple SD Gothic Neo',monospace" xml:space="preserve">#include "../EuropeanOption.cpp"</text>
+<path d="M170 150L170 208" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<text x="182" y="184" font-size="13" fill="#475569" text-anchor="start" xml:space="preserve">통째로 포함됨</text>
+<path d="M320 270L418 270" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<text x="369" y="258" font-size="13" fill="#475569" text-anchor="middle" xml:space="preserve">빌드</text>
+<rect x="420" y="210" width="200" height="120" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="520" y="258" font-size="14" fill="#1e293b" text-anchor="middle" font-weight="700" font-family="Menlo,Consolas,'Apple SD Gothic Neo',monospace" xml:space="preserve">test_EuropeanOption</text>
+<text x="520" y="286" font-size="14" fill="#1e293b" text-anchor="middle" xml:space="preserve">실행 파일</text>
+<path d="M620 270L718 270" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<text x="669" y="258" font-size="13" fill="#475569" text-anchor="middle" xml:space="preserve">실행</text>
+<rect x="720" y="210" width="160" height="120" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="800" y="250" font-size="15" fill="#15803d" text-anchor="middle" font-weight="700" xml:space="preserve">[성공]</text>
+<text x="800" y="276" font-size="15" fill="#b91c1c" text-anchor="middle" font-weight="700" xml:space="preserve">[실패]</text>
+<text x="800" y="304" font-size="13" fill="#1e293b" text-anchor="middle" xml:space="preserve">결과 출력</text>
+<text x="420" y="80" font-size="15" fill="#1e293b" text-anchor="start" font-weight="700" xml:space="preserve">빌드하는 파일은 테스트 파일 하나뿐입니다.</text>
+<text x="420" y="106" font-size="14" fill="#475569" text-anchor="start" xml:space="preserve">EuropeanOption.cpp 는 #include 로 이미 들어 있으므로</text>
+<text x="420" y="128" font-size="14" fill="#475569" text-anchor="start" xml:space="preserve">따로 함께 컴파일하지 않습니다.</text>
+
+</svg>
