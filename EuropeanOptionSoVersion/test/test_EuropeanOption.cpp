@@ -1,16 +1,16 @@
 // EuropeanOptionPricer 유닛테스트
 //
-// VS Code: 이 파일을 연 상태에서 "C/C++ 파일 디버그" 실행.
-//          EuropeanOption.cpp 안에 찍은 중단점에서도 멈춘다.
-// 터미널 (test 폴더에서):
-//   clang++ -std=c++17 -g -O0 test_EuropeanOption.cpp -o test_EuropeanOption && ./test_EuropeanOption
+// VS Code: 왼쪽 "실행 및 디버그"에서 "EuropeanOption 테스트 디버그"를 고르고 F5.
+//          EuropeanOption.cpp 와 상위 폴더의 다른 .cpp 안에 찍은 중단점에서도 멈춘다.
+// 터미널 (test 폴더에서, Mac):
+//   clang++ -std=c++17 -g -O0 test_EuropeanOption.cpp ../*.cpp -o test_EuropeanOption && ./test_EuropeanOption
 
 #include <cmath>
 #include <iostream>
 #include <vector>
 
-// .cpp 를 직접 포함하므로 이 파일 하나만 컴파일하면 된다. (EuropeanOption.cpp 를 함께 컴파일하면 중복 정의 에러)
-#include "../EuropeanOption.cpp"
+// 선언만 가져온다. 구현은 빌드할 때 ../*.cpp 로 함께 컴파일된다.
+#include "../EuropeanOption.h"
 
 static int g_failed = 0;
 

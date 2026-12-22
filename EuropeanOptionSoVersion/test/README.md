@@ -8,17 +8,25 @@
 ## 빠른 요약
 
 1. `EuropeanOption.cpp`에서 멈추고 싶은 줄에 중단점을 찍는다.
-2. **`test_EuropeanOption.cpp`를 연다.** (이 파일이 열려 있는 상태에서 실행해야 함)
-3. 오른쪽 위 ▶ 옆의 `∨` → **C/C++ 파일 디버그** → `clang++`를 고른다.
-4. 터미널에서 `[성공]` / `[실패]`를 확인한다.
+2. 왼쪽 **실행 및 디버그**(`Cmd+Shift+D`)에서 **EuropeanOption 테스트 디버그**를 고른다.
+3. `F5`를 누른다. (어떤 파일이 열려 있든 상관없음)
+4. 디버그 콘솔이나 터미널에서 `[성공]` / `[실패]`를 확인한다.
+
+VS Code는 `CppModule` 폴더를 열어야 합니다. 디버그 설정이 `CppModule/.vscode`에 있습니다.
 
 ![작업 순서](images/02_workflow.svg)
 
 ## 1. 파일 구조
 
 ```text
+CppModule/.vscode/
+├── tasks.json                    테스트 빌드 명령
+└── launch.json                   테스트 디버그 설정
+
 EuropeanOptionSoVersion/
+├── EuropeanOption.h              외부에 공개하는 함수 선언
 ├── EuropeanOption.cpp            내가 로직을 작성하는 파일
+├── (내가 추가하는 .h / .cpp)      예: Discount.h, Discount.cpp
 └── test/
     ├── README.md                 이 문서
     ├── images/                   이 문서의 그림
@@ -27,11 +35,19 @@ EuropeanOptionSoVersion/
 
 ![파일 구조](images/01_structure.svg)
 
-테스트 파일이 `#include "../EuropeanOption.cpp"`로 원본을 통째로 가져옵니다. 그래서
+테스트 파일은 `#include "../EuropeanOption.h"`로 함수 선언만 가져옵니다. 빌드할 때 테스트 파일과 상위 폴더의 `.cpp` 전부(`../*.cpp`)를 함께 컴파일합니다. 그래서
 
 - 테스트할 때 `.so`를 미리 빌드할 필요가 없습니다.
-- `EuropeanOption.cpp`를 고친 뒤 테스트를 다시 실행하면 바로 반영됩니다.
-- **두 파일을 함께 컴파일하면 안 됩니다.** 같은 함수가 두 번 정의되어 에러가 납니다.
+- `.cpp`를 고친 뒤 테스트를 다시 실행하면 바로 반영됩니다.
+- `EuropeanOptionSoVersion` 폴더에 `.cpp`를 새로 만들어도 빌드 명령과 디버그 설정을 고칠 필요가 없습니다.
+
+### 파일을 나눠 쓰는 방법
+
+예를 들어 할인계수 계산을 따로 빼려면
+
+1. `EuropeanOptionSoVersion` 폴더에 `Discount.h`(선언)와 `Discount.cpp`(구현)를 만듭니다. `test` 폴더가 아니라 그 위 폴더입니다.
+2. `EuropeanOption.cpp`에서 `#include "Discount.h"`를 씁니다. **`.cpp`는 `#include`하지 않습니다.** 함께 컴파일되므로 같은 함수가 두 번 정의되어 에러가 납니다.
+3. `.h` 맨 위에는 `#pragma once`를 넣습니다. 여러 곳에서 `#include`해도 한 번만 들어갑니다.
 
 ## 2. VS Code에서 디버깅하기
 
@@ -47,11 +63,15 @@ EuropeanOptionSoVersion/
 
 ### 2-2. 실행하기
 
-1. `test_EuropeanOption.cpp` 탭을 클릭합니다.
-2. 오른쪽 위 ▶ 옆의 `∨`를 누르고 고릅니다.
-   - **C/C++ 파일 디버그**: 중단점에서 멈춤
-   - **C/C++ 파일 실행**: 멈추지 않고 결과만 확인
-3. 컴파일러를 물어보면 `clang++`를 고릅니다. (`clang`이 아니라 `++`가 붙은 것)
+1. 왼쪽 막대의 **실행 및 디버그**(▶ 와 벌레 모양, `Cmd+Shift+D`)를 엽니다.
+2. 위쪽 목록에서 **EuropeanOption 테스트 디버그**를 고릅니다. 처음 한 번만 고르면 됩니다.
+3. 실행합니다.
+   - `F5`: 중단점에서 멈춤
+   - `Ctrl+F5`: 멈추지 않고 결과만 확인
+
+`F5`를 누르면 먼저 **EuropeanOption 테스트 빌드**가 실행되어 테스트 파일과 상위 폴더의 `.cpp`를 함께 컴파일합니다. 빌드 에러가 나면 터미널 탭과 **문제** 탭에서 확인합니다.
+
+에디터 오른쪽 위 ▶ 의 **C/C++ 파일 디버그**는 쓰지 않습니다. 열려 있는 파일 하나만 컴파일하므로 `Undefined symbols` 에러가 납니다.
 
 ### 2-3. 멈춘 뒤에 쓰는 키
 
@@ -81,8 +101,10 @@ VS Code 버튼 대신 명령어로도 실행할 수 있습니다.
 
 ```bash
 cd /Users/hsyoo/Desktop/ClaudeProject/CppModule/EuropeanOptionSoVersion/test
-clang++ -std=c++17 -g -O0 test_EuropeanOption.cpp -o test_EuropeanOption && ./test_EuropeanOption
+clang++ -std=c++17 -g -O0 test_EuropeanOption.cpp ../*.cpp -o test_EuropeanOption && ./test_EuropeanOption
 ```
+
+`../*.cpp`는 상위 폴더(`EuropeanOptionSoVersion`)의 `.cpp` 전부입니다. `.cpp`를 새로 만들어도 명령은 그대로입니다.
 
 `-g`는 디버깅 정보를 넣는 옵션이고, `-O0`는 최적화를 꺼서 코드 순서대로 멈추게 하는 옵션입니다.
 
@@ -158,9 +180,12 @@ clang++ -std=c++17 -g -O0 test_EuropeanOption.cpp -o test_EuropeanOption && ./te
 
 | 증상 | 원인과 해결 |
 |---|---|
-| `Undefined symbols ... "_main"` | `EuropeanOption.cpp`를 연 채로 실행함 → `test_EuropeanOption.cpp`를 열고 실행 |
-| `duplicate symbol` | 두 `.cpp`를 함께 컴파일함 → 테스트 파일 하나만 컴파일 |
-| `Undefined symbols ... "std::..."` | 컴파일러로 `clang`을 고름 → `clang++` 선택 |
+| `Undefined symbols ... "_EuropeanOptionPricer"` 또는 내가 만든 함수 | ▶ 의 **C/C++ 파일 디버그**로 실행함 → **실행 및 디버그**에서 **EuropeanOption 테스트 디버그**로 실행. 터미널이라면 `../*.cpp`를 빠뜨렸는지 확인 |
+| `Undefined symbols ... "_main"` | 테스트 파일 없이 `.cpp`만 컴파일함 → 3번 명령을 `test` 폴더에서 실행 |
+| `duplicate symbol` | `.cpp`를 `#include`함 → `.h`를 `#include`하도록 수정 |
+| `file not found` (`.h`) | `.h`가 `EuropeanOptionSoVersion` 폴더에 없음. 테스트 파일에서는 `"../파일.h"`로 가져와야 함 |
+| 목록에 **EuropeanOption 테스트 디버그**가 없음 | VS Code에서 `CppModule` 폴더를 열었는지 확인 (`.vscode`가 그 안에 있음) |
+| `Undefined symbols ... "std::..."` | 터미널에서 `clang`으로 컴파일함 → `clang++` 사용 |
 | `no matching function for call` | 함수 인자를 바꿈 → `run_pricer`의 호출도 수정 |
 | 중단점에서 멈추지 않음 | '실행'이 아니라 '디버그'로 시작했는지 확인. 터미널에서 빌드했다면 `-g`가 있는지 확인 |
 | 고친 내용이 반영되지 않음 | 파일을 저장(`Cmd+S`)하고 다시 실행 |
@@ -207,12 +232,11 @@ clang++ -std=c++17 -g -O0 test_EuropeanOption.cpp -o test_EuropeanOption && ./te
 
 ### 8-3. VS Code에서 디버깅하기
 
-[2번](#2-vs-code에서-디버깅하기)과 순서가 같고, 컴파일러만 다르게 고릅니다.
+[2번](#2-vs-code에서-디버깅하기)과 같습니다. 디버그 설정이 Windows에서는 자동으로 `g++`와 `gdb`를 씁니다.
 
 1. `EuropeanOption.cpp`에 중단점을 찍습니다.
-2. `test_EuropeanOption.cpp`를 엽니다.
-3. 오른쪽 위 ▶ 옆의 `∨` → **C/C++ 파일 디버그**를 누릅니다.
-4. 목록에서 **`g++.exe`** 를 고릅니다. (`gcc.exe`나 `cl.exe`가 아님)
+2. **실행 및 디버그**(`Ctrl+Shift+D`)에서 **EuropeanOption 테스트 디버그**를 고릅니다.
+3. `F5`를 누릅니다.
 
 ### 8-4. 터미널에서 실행하기
 
@@ -220,9 +244,11 @@ VS Code에서 `test` 폴더를 오른쪽 클릭하고 **통합 터미널에서 �
 
 ```powershell
 chcp 65001
-g++ -std=c++17 -g -O0 test_EuropeanOption.cpp -o test_EuropeanOption.exe
+g++ -std=c++17 -g -O0 test_EuropeanOption.cpp (Get-ChildItem ..\*.cpp).FullName -o test_EuropeanOption.exe
 .\test_EuropeanOption.exe
 ```
+
+`(Get-ChildItem ..\*.cpp).FullName`은 상위 폴더의 `.cpp` 전부를 뜻합니다. PowerShell은 `..\*.cpp`를 그대로 넘기지 않으므로 이렇게 씁니다.
 
 `chcp 65001`은 한글이 깨지지 않게 하는 명령으로, 터미널을 새로 열 때마다 한 번 실행합니다.
 
@@ -232,10 +258,10 @@ g++ -std=c++17 -g -O0 test_EuropeanOption.cpp -o test_EuropeanOption.exe
 |---|---|
 | `g++`를 찾을 수 없다고 나옴 | `Path`에 `C:\msys64\ucrt64\bin`이 있는지 확인하고 VS Code를 다시 시작 |
 | 목록에 `g++.exe`가 없음 | 위와 같음 |
-| `undefined reference to 'WinMain'` | `EuropeanOption.cpp`를 연 채로 실행함 → `test_EuropeanOption.cpp`를 열고 실행 |
-| `multiple definition of 'EuropeanOptionPricer'` | 두 `.cpp`를 함께 컴파일함 → 테스트 파일 하나만 컴파일 |
-| `undefined reference to 'std::...'` | 컴파일러로 `gcc.exe`를 고름 → `g++.exe` 선택 |
-| `cl.exe`에서 `__attribute__` 관련 에러 | Visual Studio 컴파일러는 현재 소스를 빌드하지 못함 → `g++.exe` 선택 |
+| `undefined reference to 'EuropeanOptionPricer'` 또는 내가 만든 함수 | ▶ 의 **C/C++ 파일 디버그**로 실행함 → **EuropeanOption 테스트 디버그**로 실행. 터미널이라면 `(Get-ChildItem ..\*.cpp).FullName`을 빠뜨렸는지 확인 |
+| `undefined reference to 'WinMain'` | 테스트 파일 없이 `.cpp`만 컴파일함 → 8-4 명령을 `test` 폴더에서 실행 |
+| `multiple definition of ...` | `.cpp`를 `#include`함 → `.h`를 `#include`하도록 수정 |
+| `undefined reference to 'std::...'` | 터미널에서 `gcc`로 컴파일함 → `g++` 사용 |
 | `Permission denied` | 이전 테스트가 아직 실행 중임 → `Shift+F5`로 중지한 뒤 다시 빌드 |
 | 한글이 깨짐 | 터미널에서 `chcp 65001` 실행 |
 | 중단점에서 멈추지 않거나 디버거가 시작되지 않음 | 폴더 경로에 한글이나 공백이 있으면 `C:\work`처럼 영문 경로로 옮겨서 시도 |

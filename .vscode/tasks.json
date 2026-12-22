@@ -1,0 +1,32 @@
+{
+    // EuropeanOptionSoVersion 테스트 빌드
+    // 테스트 파일 + 상위 폴더의 .cpp 전부(../*.cpp)를 함께 컴파일한다.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "EuropeanOption 테스트 빌드",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/EuropeanOptionSoVersion/test"
+            },
+            "osx": {
+                "command": "clang++ -std=c++17 -g -O0 test_EuropeanOption.cpp ../*.cpp -o test_EuropeanOption"
+            },
+            "windows": {
+                "options": {
+                    "cwd": "${workspaceFolder}/EuropeanOptionSoVersion/test",
+                    "shell": {
+                        "executable": "powershell.exe",
+                        "args": ["-NoProfile", "-Command"]
+                    }
+                },
+                "command": "g++ -std=c++17 -g -O0 test_EuropeanOption.cpp (Get-ChildItem ..\\*.cpp).FullName -o test_EuropeanOption.exe"
+            },
+            "problemMatcher": ["$gcc"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}

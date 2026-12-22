@@ -10,12 +10,12 @@
 <text x="335" y="90" font-size="12" fill="#475569" text-anchor="middle" xml:space="preserve">멈추고 싶은 줄 (F9)</text>
 <path d="M430 70L458 70" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
 <rect x="460" y="30" width="190" height="80" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
-<text x="555" y="64" font-size="15" fill="#1e293b" text-anchor="middle" font-weight="700" xml:space="preserve">3. 테스트 파일 열기</text>
-<text x="555" y="90" font-size="12" fill="#475569" text-anchor="middle" xml:space="preserve">test_EuropeanOption.cpp</text>
+<text x="555" y="64" font-size="15" fill="#1e293b" text-anchor="middle" font-weight="700" xml:space="preserve">3. 디버그 설정 고르기</text>
+<text x="555" y="90" font-size="12" fill="#475569" text-anchor="middle" xml:space="preserve">EuropeanOption 테스트 디버그</text>
 <path d="M650 70L678 70" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
 <rect x="680" y="30" width="190" height="80" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
 <text x="775" y="64" font-size="15" fill="#1e293b" text-anchor="middle" font-weight="700" xml:space="preserve">4. 디버그 실행</text>
-<text x="775" y="90" font-size="12" fill="#475569" text-anchor="middle" xml:space="preserve">C/C++ 파일 디버그</text>
+<text x="775" y="90" font-size="12" fill="#475569" text-anchor="middle" xml:space="preserve">F5</text>
 <path d="M775 110L775 158" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
 <rect x="680" y="160" width="190" height="80" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="775" y="194" font-size="15" fill="#1e293b" text-anchor="middle" font-weight="700" xml:space="preserve">5. 결과 확인</text>

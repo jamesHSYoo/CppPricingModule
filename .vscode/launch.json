@@ -1,0 +1,25 @@
+{
+    // 왼쪽 "실행 및 디버그"에서 고른 뒤 F5
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "EuropeanOption 테스트 디버그",
+            "type": "cppdbg",
+            "request": "launch",
+            "preLaunchTask": "EuropeanOption 테스트 빌드",
+            "program": "${workspaceFolder}/EuropeanOptionSoVersion/test/test_EuropeanOption",
+            "cwd": "${workspaceFolder}/EuropeanOptionSoVersion/test",
+            "args": [],
+            "stopAtEntry": false,
+            "externalConsole": false,
+            "osx": {
+                "MIMode": "lldb"
+            },
+            "windows": {
+                "program": "${workspaceFolder}/EuropeanOptionSoVersion/test/test_EuropeanOption.exe",
+                "MIMode": "gdb",
+                "miDebuggerPath": "gdb.exe"
+            }
+        }
+    ]
+}
